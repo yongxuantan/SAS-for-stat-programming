@@ -1,0 +1,51 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * macro to populate missing portion of an end date ;
+5          * for missing month and day, set to Dec 31st, for missing day, set to last day of the month ;
+6          * invar: the source date variable ;
+7          * outvar: the output date variable ;
+8          %macro completeEndDate(invar,outvar);
+9          	if length(strip(&invar))>10 then &outvar.=substr(strip(&invar),1,10);
+10         	else if length(strip(&invar))=4 then &outvar.=substr(strip(&invar),1,4) || "-12-31";
+11         	else if length(strip(&invar))=7 then &outvar.=put(intnx('month',
+12         		mdy(input(substr(strip(&invar),6,2),best8.),01,input(substr(strip(&invar),1,4),best8.))
+13         		,0,'E'),yymmdd10.);
+14         	else &outvar.=strip(&invar);
+15         %mend completeEndDate;
+16
+17         data work.ae;
+18           length aeendtc $25;
+19           input aeendtc $25.;
+20           datalines;
+25         ;
+26         run;
+
+NOTE: The data set WORK.AE has 4 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+27         data work.ae2;
+28           set work.ae;
+29           length endd $10;
+30           %completeEndDate(aeendtc,endd);
+31         run;
+
+NOTE: There were 4 observations read from the data set WORK.AE.
+NOTE: The data set WORK.AE2 has 4 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+32         proc print data=work.ae2; run;
+
+NOTE: There were 4 observations read from the data set WORK.AE2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

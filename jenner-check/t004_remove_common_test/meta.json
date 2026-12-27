@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_remove_common_test",
+  "source_file": "remove_common_test.sas",
+  "source_blob_sha": "7969b6a5b589f6e6973600bcfb37aaa64d81e282",
+  "source_commit": "b77e7ea0d27e565557c6a3fa78cc9f5518c6f9c2",
+  "notes": "Macro definition from remove_common_test.sas included verbatim, followed by a small caller on inline datalines; no edits to the macro."
+}

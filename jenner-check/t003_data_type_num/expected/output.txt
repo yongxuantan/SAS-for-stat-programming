@@ -1,0 +1,12 @@
+                                                   The Jenner System               05:08 Sunday, December 27, 2026     1
+
+                                   Obs    v                   vartype    type
+
+                                    1     2021-03-15              4      date
+                                    2     2021-03                 5      partialDate
+                                    3     2021-03-15T10:30        2      datetime
+                                    4     abc                    10      text
+                                    5     12                     35      integer
+                                    6     3.14                   30      float
+                                    7     1.2.3                  10      text
+

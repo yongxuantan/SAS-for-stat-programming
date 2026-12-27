@@ -1,0 +1,106 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * macro to determine what class type a value is, run inside data step ;
+5          * source: source variable to evaluate ;
+6          * vartype: numeric variable to store numerical equivalent of datatype ;
+7          %macro dataTypeNum(source, vartype);
+8
+9          if strip(&source)="" then &vartype=90;									    * empty string;
+10         else if strip(&source)="." then &vartype=80; 								* numeric ;
+11
+12         * for more perl regular expressions, search SUGI paper ;
+13         * datetime: xxxx-xx-xxTxx:xx or xxxx-xx-xxTxx:xx:xx;
+14         else if prxmatch("/[12]\d\d\d-[01]\d-[0-3]\dT[01]\d(:\d{2}){1,2}/",&source) and
+15         	length(strip(&source)) le 19 then &vartype=2;
+16         * partialDatetime: xxxx-xx-xxTxx;
+17         else if prxmatch("/[12]\d\d\d-[01]\d-[0-3]\dT[01]\d/",&source) and
+18         	length(strip(&source)) le 13 then &vartype=3;
+19         * date: xxxx-xx-xx;
+20         else if prxmatch("/[12]\d\d\d-[01]\d-[0-3]\d/",&source) and
+21         	length(strip(&source)) le 10 then &vartype=4;
+22         * partialDate: xxxx-xx;
+23         else if prxmatch("/[12]\d\d\d-[01]\d/",&source) and
+24         	length(strip(&source)) le 7 then &vartype=5;
+25
+26         * if contains any letters;
+27         else if prxmatch("/[a-zA-Z]/",&source) then &vartype=10;
+28
+29         * does not contain letters ;
+30         else if prxmatch("/[^a-zA-Z]/",&source) then do;
+31         	* if contains only digits, period, and dash ;
+32         	if prxmatch("/[^0-9\-\.]/",strip(&source))=0 then do;
+33         		&vartype=11;
+34         		* if dash after digits ;
+35         		if prxmatch("/\d+\-/",strip(&source)) then &vartype=10;
+36         		* if two or more periods ;
+37         		else if prxmatch("/\-*\d*\.\d*\.\d*/",strip(&source)) then &vartype=10;
+38
+39         		else if prxmatch("/(^-?)\d+\.\d+/",&source) then &vartype=30;
+40         		else &vartype=35;
+41         	end;
+42         	else &vartype=10;
+43         end;
+44         else &vartype=999;
+45         %mend dataTypeNum;
+46         * macro to convert numerical type assignment to categorical text ;
+47         * source: numerical source variable to evaluate ;
+48         * outvar: character variable to store assignment ;
+49         %macro textType(source, outvar);
+50
+51         * if data type is empty string;
+52         if &source=90 then &outvar="text";
+53
+54         * if data type is missing, original data was numeric;
+55         else if &source=80 then &outvar="integer";
+56
+57         else if &source=2 then &outvar="datetime";
+58         else if &source=3 then &outvar="partialDatetime";
+59         else if &source=4 then &outvar="date";
+60         else if &source=5 then &outvar="partialDate";
+61         else if &source=6 then &outvar="time";
+62         else if &source=7 then &outvar="partialTime";
+63         else if &source=8 then &outvar="durationDatetime";
+64         else if &source=9 then &outvar="incompleteDatetime";
+65         else if &source=10 then &outvar="text";
+66         else if &source=30 then &outvar="float";
+67         else if &source=35 then &outvar="integer";
+68         else &outvar="text";                             * default ;
+69         %mend textType;
+70
+71         data work.vals;
+72           length v $25;
+73           input v $25.;
+74           datalines;
+82         ;
+83         run;
+
+NOTE: The data set WORK.VALS has 7 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+84         data work.typed;
+85           set work.vals;
+86           length vartype 8 type $32;
+87           %dataTypeNum(v, vartype);
+88           %textType(vartype, type);
+89         run;
+
+NOTE: There were 7 observations read from the data set WORK.VALS.
+NOTE: The data set WORK.TYPED has 7 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+90         proc print data=work.typed; run;
+
+NOTE: There were 7 observations read from the data set WORK.TYPED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

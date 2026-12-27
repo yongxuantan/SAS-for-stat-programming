@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_check_drop",
+  "source_file": "checkDrop.sas",
+  "source_blob_sha": "d09884d0fa6dc0ec748fda9a5d73149d83df510e",
+  "source_commit": "b77e7ea0d27e565557c6a3fa78cc9f5518c6f9c2",
+  "notes": "Macro definition from checkDrop.sas included verbatim, followed by a small caller on inline datalines; no edits to the macro."
+}

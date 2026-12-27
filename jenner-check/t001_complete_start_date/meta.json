@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_complete_start_date",
+  "source_file": "completeStartDate.sas",
+  "source_blob_sha": "56e61afd65172fd743cfa9b81b3bc93bfcf43f88",
+  "source_commit": "b77e7ea0d27e565557c6a3fa78cc9f5518c6f9c2",
+  "notes": "Macro definition from completeStartDate.sas included verbatim, followed by a small caller on inline datalines; no edits to the macro."
+}
