@@ -1,0 +1,78 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * macro to remove common text between two variables ;
+5          * inds: input dataset ;
+6          * outds: output dataset ;
+7          * varx: variable 1 ;
+8          * vary: variable 2 ;
+9          %macro remove_common_test(inds, outds, varx, vary);
+10         data &outds(drop=i numword word tempvarx tempvary);
+11         	set &inds;
+12
+13         	* create temporary variable, might need to increase size ;
+14         	length tempvarx tempvary $1000 word $25;
+15
+16         	* replace space with parenthesis for further processing ;
+17         	tempvarx="("||tranwrd(strip(&varx),' ',')(')||")";
+18         	tempvary="("||tranwrd(strip(&vary),' ',')(')||")";
+19         	word='';
+20
+21         	* count number of words in variable 2 ;
+22         	numword = countw(&vary, ' ');
+23         	* for each word in variable 2, remove it from variable 1 if found ;
+24         	do i = 1 to numword;
+25         		word = "("||scan(&vary, i, ' ')||")";
+26         		tempvarx = strip(tranwrd(tempvarx, strip(word), ''));
+27         	end;
+28         	* remove beginning/ending parenthesis ;
+29         	tempvarx=tranwrd(strip(tempvarx),"(", "");
+30         	tempvarx=tranwrd(strip(tempvarx),")", "");
+31
+32         	* count number of words in variable 1 ;
+33         	numword = countw(&varx, ' ');
+34         	* for each word in variable 1, remove it from variable 2 if found ;
+35         	do i = 1 to numword;
+36         		word = "("||scan(&varx, i, ' ')||")";
+37         		tempvary = strip(tranwrd(tempvary, strip(word), ''));
+38         	end;
+39         	* remove beginning/ending parenthesis ;
+40         	tempvary=tranwrd(strip(tempvary),"(", "");
+41         	tempvary=tranwrd(strip(tempvary),")", "");
+42
+43         	* assign original variables to temporary variables ;
+44         	&varx = strip(tempvarx);
+45         	&vary = strip(tempvary);
+46         run;
+47         %mend remove_common_test;
+48
+49         data work.names;
+50           length a b $60;
+51           a="red green blue"; b="blue yellow red"; output;
+52           a="alpha beta"; b="gamma"; output;
+53         run;
+
+NOTE: The data set WORK.NAMES has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+54         %remove_common_test(work.names, work.names_out, a, b);
+
+NOTE: There were 2 observations read from the data set WORK.NAMES.
+NOTE: The data set WORK.NAMES_OUT has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+55         proc print data=work.names_out; run;
+
+NOTE: There were 2 observations read from the data set WORK.NAMES_OUT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

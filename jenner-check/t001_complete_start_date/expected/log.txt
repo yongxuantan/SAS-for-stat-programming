@@ -1,0 +1,49 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * macro to populate missing portion of a start date ;
+5          * for missing month and day, set to Jan 1st, for missing day, set to 1st ;
+6          * invar: the source date variable ;
+7          * outvar: the output date variable ;
+8          %macro completeStartDate(invar,outvar);
+9          	if length(strip(&invar))>10 then &outvar.=substr(strip(&invar),1,10);
+10         	else if length(strip(&invar))=4 then &outvar.=substr(strip(&invar),1,4) || "-01-01";
+11         	else if length(strip(&invar))=7 then &outvar.=substr(strip(&invar),1,7) || "-01";
+12         	else &outvar.=strip(&invar);
+13         %mend completeStartDate;
+14
+15         data work.ae;
+16           length aestdtc $25;
+17           input aestdtc $25.;
+18           datalines;
+23         ;
+24         run;
+
+NOTE: The data set WORK.AE has 4 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+25         data work.ae2;
+26           set work.ae;
+27           length start $10;
+28           %completeStartDate(aestdtc,start);
+29         run;
+
+NOTE: There were 4 observations read from the data set WORK.AE.
+NOTE: The data set WORK.AE2 has 4 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+30         proc print data=work.ae2; run;
+
+NOTE: There were 4 observations read from the data set WORK.AE2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

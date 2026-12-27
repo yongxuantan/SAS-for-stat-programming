@@ -1,0 +1,54 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * macro to delete working datasets ;
+5          * dslist: the list of datasets to be deleted, separated by a space, " " ;
+6          %macro removeWorkDS(dslist);
+7          %if %length(&dslist)>0 %then %do;
+8          	proc datasets lib=work memtype=data nolist;
+9          		delete &dslist;
+10         	quit;
+11         %end;
+12         %mend removeWorkDS;
+13
+14         data work.a; x=1; run;
+
+NOTE: The data set WORK.A has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15         data work.b; x=2; run;
+
+NOTE: The data set WORK.B has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+16         data work.keep; x=3; run;
+
+NOTE: The data set WORK.KEEP has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17         %removeWorkDS(a b);
+NOTE: Deleting WORK.A (memtype=DATA).
+NOTE: Deleting WORK.B (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18         proc sql;
+19           select memname from dictionary.tables where libname='WORK' order by memname;
+20         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

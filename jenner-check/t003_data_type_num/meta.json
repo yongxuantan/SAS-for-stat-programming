@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_data_type_num",
+  "source_file": "dataTypeNum.sas",
+  "source_blob_sha": "7e19dae165f7131288ccac824daeb25c847b23dc",
+  "source_commit": "b77e7ea0d27e565557c6a3fa78cc9f5518c6f9c2",
+  "notes": "Macro definition from dataTypeNum.sas included verbatim, followed by a small caller on inline datalines; no edits to the macro."
+}

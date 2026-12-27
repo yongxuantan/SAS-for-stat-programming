@@ -1,0 +1,41 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * macro to drop working dataset if it exist ;
+5          * tmpData: name of working dataset ;
+6          %macro checkDrop(tmpData);
+7          %if %SYSFUNC(exist(&tmpData)) %then %do;
+8              proc sql;
+9              drop table &tmpData;
+10             quit;
+11         %end;
+12         %mend;
+13
+14         data work.scratch;
+15           x=1;
+16         run;
+
+NOTE: The data set WORK.SCRATCH has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17         %checkDrop(work.scratch);
+NOTE: Table WORK.SCRATCH has been dropped.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18         %checkDrop(work.not_there);
+19         proc sql;
+20           select count(*) as n_scratch from dictionary.tables
+21           where libname='WORK' and memname='SCRATCH';
+22         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
